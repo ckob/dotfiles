@@ -57,7 +57,7 @@ if [ -f "$HOME/ObsidianNotes/sync.sh" ]; then
   SYNC_SCRIPT_PATH="$HOME/ObsidianNotes/sync.sh"
   SYNC_CRON_CMD="*/5 * * * * \"$SYNC_SCRIPT_PATH\" >> \"$HOME/obsidian-script-sync.log\" 2>&1 # $SCRIPT_SYNC_TAG"
 
-  (crontab -l 2>/dev/null | grep -v "$SCRIPT_SYNC_TAG"; echo "$SYNC_CRON_CMD") | crontab -
+  (crontab -l 2>/dev/null | grep -v "$SCRIPT_SYNC_TAG" || true; echo "$SYNC_CRON_CMD") | crontab -
 fi
 
 echo "✅ macOS installation complete!"
