@@ -34,19 +34,10 @@ bash "$DIR/macos/set-defaults.sh"
 # 4. VSCode flavors settings
 echo "⚙️  Setting up VSCode flavors..."
 mkdir -p ~/Library/Application\ Support/Code/User
-mkdir -p ~/Library/Application\ Support/Cursor/User
-mkdir -p ~/Library/Application\ Support/Windsurf/User
-mkdir -p ~/Library/Application\ Support/Antigravity/User
 
 echo "🔧 Setting up editor configurations..."
 safe_link "$DIR/vscode/settings.jsonc" ~/Library/Application\ Support/Code/User/settings.json
-safe_link "$DIR/vscode/settings.jsonc" ~/Library/Application\ Support/Cursor/User/settings.json
-safe_link "$DIR/vscode/settings.jsonc" ~/Library/Application\ Support/Windsurf/User/settings.json
-safe_link "$DIR/vscode/settings.jsonc" ~/Library/Application\ Support/Antigravity/User/settings.json
 safe_link "$DIR/vscode/keybindings.jsonc" ~/Library/Application\ Support/Code/User/keybindings.json
-safe_link "$DIR/vscode/keybindings.jsonc" ~/Library/Application\ Support/Cursor/User/keybindings.json
-safe_link "$DIR/vscode/keybindings.jsonc" ~/Library/Application\ Support/Windsurf/User/keybindings.json
-safe_link "$DIR/vscode/keybindings.jsonc" ~/Library/Application\ Support/Antigravity/User/keybindings.json
 
 # 5. Obsidian automated sync
 if [ -f "$HOME/ObsidianNotes/sync.sh" ]; then
