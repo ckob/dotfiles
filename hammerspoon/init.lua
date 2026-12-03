@@ -86,10 +86,33 @@ _G.hidUsbWatcher = hs.usb.watcher.new(function(data)
 end):start()
 
 -- =====================================================================
--- 3. APPLICATION LAUNCHER
+-- 3. PROFILE DETECTION & APPLICATION LAUNCHER
 -- =====================================================================
 
-local appShortcuts                 = {
+local function detectProfile()
+  -- Optional manual override from HS console:
+  --   hs.settings.set("profile", "personal"); hs.reload()
+  --   hs.settings.clear("profile"); hs.reload()
+  local override = hs.settings.get("profile")
+  if type(override) == "string" and override ~= "" then
+    return override
+  end
+
+  if os.getenv("USER") == "charly" then
+    return "personal"
+  end
+
+  return "work"
+end
+
+local activeProfile = detectProfile()
+local ok, profileConfig = pcall(require, "profiles." .. activeProfile)
+if not ok or type(profileConfig) ~= "table" then
+  hs.printf("Failed to load Hammerspoon profile '%s': %s", activeProfile, tostring(profileConfig))
+  profileConfig = {}
+end
+
+local baseAppShortcuts = {
   { key = "B", mnemonic = "[B]rowser",    app = "Brave Browser" },
   { key = "C", mnemonic = "[C]alendar",   app = "Calendar" },
   { key = "E", mnemonic = "[E]ditor",     app = "Visual Studio Code" },
@@ -105,6 +128,49 @@ local appShortcuts                 = {
   { key = "X", mnemonic = "[X]at",        app = "Google Chat" },
   { key = "Z", mnemonic = "[Z]ed",        app = "Zed" }
 }
+
+local function mergeAppShortcuts(defaults, overrides)
+  local byKey = {}
+  for _, item in ipairs(defaults) do
+    local key = string.upper(item.key)
+    byKey[key] = { key = key, mnemonic = item.mnemonic, app = item.app }
+  end
+
+  if type(overrides) == "table" then
+    for rawKey, override in pairs(overrides) do
+      local key = string.upper(rawKey)
+      if override == false then
+        byKey[key] = nil
+      elseif type(override) == "string" then
+        local existing = byKey[key]
+        if existing then
+          existing.app = override
+        else
+          byKey[key] = { key = key, mnemonic = "[" .. key .. "]", app = override }
+        end
+      elseif type(override) == "table" then
+        local existing = byKey[key]
+        byKey[key] = {
+          key = key,
+          mnemonic = override.mnemonic or (existing and existing.mnemonic) or ("[" .. key .. "]"),
+          app = override.app or (existing and existing.app),
+        }
+      end
+    end
+  end
+
+  local merged = {}
+  for _, item in pairs(byKey) do
+    if item.app then
+      table.insert(merged, item)
+    end
+  end
+
+  table.sort(merged, function(a, b) return a.key < b.key end)
+  return merged
+end
+
+local appShortcuts = mergeAppShortcuts(baseAppShortcuts, profileConfig.appShortcuts)
 
 for _, item in ipairs(appShortcuts) do
   local fn = function()
@@ -267,7 +333,7 @@ end)
 -- 6. HYPER KEY CHEAT SHEET (Bound to H)
 -- =====================================================================
 
-local appHelpText = "🚀 App Shortcuts\n" ..
+local appHelpText = "🚀 App Shortcuts (" .. activeProfile .. ")\n" ..
     "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
 
 for _, item in ipairs(appShortcuts) do
@@ -460,4 +526,4 @@ _G.tapWatchdog = hs.timer.doEvery(5, function()
   end
 end)
 
-hs.alert.show("Hammerspoon Config Loaded", 1)
+hs.alert.show("Hammerspoon Config Loaded (" .. activeProfile .. ")", 1)
