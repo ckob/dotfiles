@@ -54,6 +54,9 @@ bind_prefix("[Slash]", "client.palette.toggle")
 bind_prefix("n", "client.tab.next")
 bind_prefix("p", "client.tab.previous")
 
+-- Herdr: ctrl-space b = "layout.toggle:sidebar"
+bind_prefix("b", "client.sidebar.toggle")
+
 --------------------------------------------------------------------------------
 -- 3. CUSTOM COMMANDS (POPUP OVERLAYS)
 --------------------------------------------------------------------------------
