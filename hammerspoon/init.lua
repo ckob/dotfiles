@@ -333,19 +333,27 @@ end)
 -- 6. HYPER KEY CHEAT SHEET (Bound to H)
 -- =====================================================================
 
+local mnemonicWidth = 12
+for _, item in ipairs(appShortcuts) do
+  if #item.mnemonic > mnemonicWidth then
+    mnemonicWidth = #item.mnemonic
+  end
+end
+local helpRowFormat = "%-" .. mnemonicWidth .. "s →  %s"
+
 local appHelpText = "🚀 App Shortcuts (" .. activeProfile .. ")\n" ..
     "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
 
 for _, item in ipairs(appShortcuts) do
-  appHelpText = appHelpText .. string.format("%-12s →  %s\n", item.mnemonic, item.app)
+  appHelpText = appHelpText .. string.format(helpRowFormat .. "\n", item.mnemonic, item.app)
 end
 
 appHelpText = appHelpText .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-appHelpText = appHelpText .. string.format("%-12s →  %s\n", "[A]I", "Gemini Mini Chat")
-appHelpText = appHelpText .. string.format("%-12s →  %s\n", "[D]own", "Homerow Scroll")
-appHelpText = appHelpText .. string.format("%-12s →  %s\n", "[F]ind", "Homerow Find")
-appHelpText = appHelpText .. string.format("%-12s →  %s\n", "[I]nsert", "Insert Mode")
-appHelpText = appHelpText .. string.format("%-12s →  %s", "[W]indow", "Window Mode")
+appHelpText = appHelpText .. string.format(helpRowFormat .. "\n", "[A]I", "Gemini Mini Chat")
+appHelpText = appHelpText .. string.format(helpRowFormat .. "\n", "[D]own", "Homerow Scroll")
+appHelpText = appHelpText .. string.format(helpRowFormat .. "\n", "[F]ind", "Homerow Find")
+appHelpText = appHelpText .. string.format(helpRowFormat .. "\n", "[I]nsert", "Insert Mode")
+appHelpText = appHelpText .. string.format(helpRowFormat, "[W]indow", "Window Mode")
 
 local function toggleHelp()
   if _G.helpState.isVisible then
