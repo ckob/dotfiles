@@ -3,6 +3,8 @@
 ---@diagnostic disable-next-line: undefined-global
 local hs = hs
 
+local M = {}
+
 local BUNDLE_ID = "com.superultra.Homerow"
 local lastApp = nil
 local homerowActivatedAt = 0
@@ -71,9 +73,9 @@ local function checkElement(el, allowRetry)
 end
 
 local function stopObserver()
-  if _G.homerowObserver then
-    _G.homerowObserver:stop()
-    _G.homerowObserver = nil
+  if M.observer then
+    M.observer:stop()
+    M.observer = nil
   end
 end
 
@@ -94,31 +96,36 @@ local function attachObserver(app)
   end
 
   observer:start()
-  _G.homerowObserver = observer
+  M.observer = observer
   checkElement(axApp, false)
 end
 
-if _G.homerowAppWatcher then _G.homerowAppWatcher:stop() end
-_G.homerowAppWatcher = hs.application.watcher.new(function(_, eventType, app)
-  if not app then return end
-  if app:bundleID() ~= BUNDLE_ID then
-    if eventType == hs.application.watcher.activated or eventType == hs.application.watcher.deactivated then
-      lastApp = app
+function M.start()
+  if M.appWatcher then M.appWatcher:stop() end
+  M.appWatcher = hs.application.watcher.new(function(_, eventType, app)
+    if not app then return end
+    if app:bundleID() ~= BUNDLE_ID then
+      if eventType == hs.application.watcher.activated or eventType == hs.application.watcher.deactivated then
+        lastApp = app
+      end
+      return
     end
-    return
-  end
 
-  if eventType == hs.application.watcher.activated then
-    local now = hs.timer.secondsSinceEpoch()
-    homerowActivatedAt = now
-    if (now - lastDismissedAt) < 0.3 and lastApp and lastApp:isRunning() then
-      lastApp:activate()
+    if eventType == hs.application.watcher.activated then
+      local now = hs.timer.secondsSinceEpoch()
+      homerowActivatedAt = now
+      if (now - lastDismissedAt) < 0.3 and lastApp and lastApp:isRunning() then
+        lastApp:activate()
+      end
+    elseif eventType == hs.application.watcher.launched then
+      attachObserver(app)
+    elseif eventType == hs.application.watcher.terminated then
+      stopObserver()
     end
-  elseif eventType == hs.application.watcher.launched then
-    attachObserver(app)
-  elseif eventType == hs.application.watcher.terminated then
-    stopObserver()
-  end
-end):start()
+  end):start()
 
-attachObserver(hs.application.applicationsForBundleID(BUNDLE_ID)[1])
+  attachObserver(hs.application.applicationsForBundleID(BUNDLE_ID)[1])
+  return M
+end
+
+return M
